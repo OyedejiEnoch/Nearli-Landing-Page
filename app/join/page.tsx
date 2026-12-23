@@ -113,7 +113,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
           </div>
 
           {chips.length ? (
-            <div aria-hidden="true" className="absolute inset-x-0 bottom-[46px] z-10 mx-auto h-[150px] max-w-[430px] lg:bottom-[110px]">
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-[46px] z-10 mx-auto h-[150px] max-w-[430px] lg:bottom-[110px] [@media(min-width:1024px)_and_(max-height:860px)]:hidden">
               {chips.map((s, i) => (
                 <span
                   key={s.slug}
