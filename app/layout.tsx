@@ -4,14 +4,14 @@ import "./globals.css";
 
 // ── Ahiver Immersive Design Language (matches main app) ──
 const inter = localFont({
-  src: "./fonts/inter.ttf",
+  src: "./fonts/inter.woff2",
   variable: "--font-inter",
   display: "swap",
   weight: "100 900",
 });
 
 const bricolage = localFont({
-  src: "./fonts/bricolagegrotesque.ttf",
+  src: "./fonts/bricolagegrotesque.woff2",
   variable: "--font-bricolage",
   display: "swap",
   weight: "200 800",
@@ -24,6 +24,8 @@ const playfair = localFont({
   ],
   variable: "--font-playfair",
   display: "swap",
+  // Only older pages use it: loaded when a page needs it, not on every visit.
+  preload: false,
 });
 
 const fraunces = localFont({
@@ -33,6 +35,7 @@ const fraunces = localFont({
   ],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://ahiver.com";

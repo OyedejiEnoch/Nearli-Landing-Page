@@ -34,3 +34,13 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## The ad page: /join
+
+`app/join/page.tsx` is where ads send people. Campaign tags on the link (`utm_*`, `ttclid`, `fbclid`, `gclid`) travel on to the stores and the web app, for example `https://www.ahiver.com/join?utm_source=tiktok&utm_campaign=video-1`.
+
+| Setting | What it does | Without it |
+| --- | --- | --- |
+| `WHATSAPP_COMMUNITY_URL` | Invite link of the group for people looking for a business | Buyers get Ahiver's WhatsApp assistant |
+| `WHATSAPP_OWNERS_URL` | Replaces the business owners' group link, for example when the group is full | The link in `lib/join/links.ts` is used |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Counts visits and taps on /join, with no cookies | Nothing is counted |
