@@ -1,6 +1,6 @@
 "use client"
 
-// Counts what visitors do on /join. No cookies and nothing stored on the phone:
+// Counts what visitors do on /join and /name. No cookies and nothing stored on the phone:
 // the id lives only as long as the page. Sends nothing until a key is set.
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com"
@@ -19,6 +19,16 @@ export type JoinEvent =
   | "join_whatsapp_tapped"
   | "join_sell_tapped"
   | "join_owners_group_tapped"
+  | "name_viewed"
+  | "name_friend_viewed"
+  | "name_made"
+  | "name_another"
+  | "name_post_tapped"
+  | "name_posted"
+  | "name_saved"
+  | "name_business_opened"
+  | "name_get_app_tapped"
+  | "name_web_app_tapped"
 
 export function track(event: JoinEvent, properties: Record<string, string | number | boolean> = {}) {
   if (!KEY || typeof window === "undefined") return

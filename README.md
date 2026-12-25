@@ -44,3 +44,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | `WHATSAPP_COMMUNITY_URL` | Invite link of the group for people looking for a business | Buyers get Ahiver's WhatsApp assistant |
 | `WHATSAPP_OWNERS_URL` | Replaces the business owners' group link, for example when the group is full | The link in `lib/join/links.ts` is used |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Counts visits and taps on /join, with no cookies | Nothing is counted |
+
+## Street names: /name
+
+`/name` gives each visitor a funny street name and character to post on their status. `/name/<code>` is where the link on a card leads: it shows that card and offers one to the visitor.
+
+- `lib/name/engine.ts`: the lists of titles, words, things and places, and how they are put together. A link holds places in these lists, so **add new items to the end and never remove or reorder them**, or cards people already posted will change.
+- `lib/name/art.ts`: the characters (body, eyes, mouth, hat, thing in hand), as SVG.
+- `lib/name/draw.ts`: draws the card and the 1080 x 1920 picture on the visitor's phone. `lib/name/preview.tsx` draws the link preview on the server.
+- Nothing is stored and no name is typed in, so a card can only ever show words from our lists. Visits and taps are counted as `name_*` events, with the same key as /join.
