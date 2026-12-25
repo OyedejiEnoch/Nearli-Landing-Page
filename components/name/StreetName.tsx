@@ -29,6 +29,7 @@ type Props = { friend: Card | null; samples: Card[]; storeUrl: string; webUrl: s
 export function StreetName({ friend, samples, storeUrl, webUrl, getUrl, query }: Props) {
   const [place, setPlace] = useState<number | null>(null)
   const [city, setCity] = useState<City>("Ibadan")
+  const [allAreas, setAllAreas] = useState(false)
   const [card, setCard] = useState<Card | null>(null)
   const [rolling, setRolling] = useState(false)
   const [near, setNear] = useState<{ result: NearResult | null; kind: string } | "loading" | null>(null)
@@ -162,6 +163,7 @@ export function StreetName({ friend, samples, storeUrl, webUrl, getUrl, query }:
   }
 
   const areas = PLACES.map((p, i) => ({ ...p, i })).filter(({ i }) => cityOf(i) === city)
+  const hidden = areas.filter((a) => a.more && a.i !== place).length
   const at = card && card.place !== null ? PLACES[card.place] : null
 
   return (
@@ -261,11 +263,16 @@ export function StreetName({ friend, samples, storeUrl, webUrl, getUrl, query }:
               ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {areas.map(({ i, id, name }) => (
+              {areas.filter((a) => allAreas || !a.more || a.i === place).map(({ i, id, name }) => (
                 <button key={id} type="button" aria-pressed={place === i} onClick={() => setPlace(place === i ? null : i)} className={`${chip} ${place === i ? "bg-[#3B55FF] text-white" : "bg-[#F1F1F4] text-[#0B0B0C]"}`}>
                   {name}
                 </button>
               ))}
+              {hidden && !allAreas ? (
+                <button type="button" onClick={() => setAllAreas(true)} className={`${chip} bg-white text-[#2D43E8] shadow-[inset_0_0_0_1.5px_#D5DAFF]`}>
+                  More areas
+                </button>
+              ) : null}
             </div>
           </fieldset>
           <button type="button" onClick={() => roll("name_made")} className={`${big} mt-6 w-full bg-[#3B55FF] text-white`}>

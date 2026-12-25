@@ -74,7 +74,8 @@ const PATTERNS: Pattern[] = [
   { make: (_w, _t, _x, xs) => `Next of Kin to ${xs}`, title: false, word: false },
 ]
 
-export type Place = { id: string; name: string; city: string; lat: number; lng: number }
+/** `more` = behind "More areas" on the page. The same areas, by name, as the app's own list. */
+export type Place = { id: string; name: string; city: string; lat: number; lng: number; more?: boolean }
 export const PLACES: Place[] = [
   { id: "bodija", name: "Bodija", city: "Ibadan", lat: 7.424, lng: 3.908 },
   { id: "akobo", name: "Akobo", city: "Ibadan", lat: 7.431, lng: 3.942 },
@@ -99,6 +100,23 @@ export const PLACES: Place[] = [
   { id: "ph", name: "Port Harcourt", city: "", lat: 4.815, lng: 7.05 },
   { id: "enugu", name: "Enugu", city: "", lat: 6.459, lng: 7.548 },
   { id: "kano", name: "Kano", city: "", lat: 12.002, lng: 8.592 },
+  { id: "agodi", name: "Agodi", city: "Ibadan", lat: 7.4043, lng: 3.9126, more: true },
+  { id: "eleyele", name: "Eleyele", city: "Ibadan", lat: 7.4081, lng: 3.8606, more: true },
+  { id: "mapo", name: "Mapo", city: "Ibadan", lat: 7.3762, lng: 3.8963, more: true },
+  { id: "moniya", name: "Moniya", city: "Ibadan", lat: 7.5283, lng: 3.9119, more: true },
+  { id: "apete", name: "Apete", city: "Ibadan", lat: 7.4492, lng: 3.8722, more: true },
+  { id: "apata", name: "Apata", city: "Ibadan", lat: 7.3847, lng: 3.8261, more: true },
+  { id: "iwo-road", name: "Iwo Road", city: "Ibadan", lat: 7.4035, lng: 3.9335, more: true },
+  { id: "gbagi", name: "Gbagi", city: "Ibadan", lat: 7.3929, lng: 3.9558, more: true },
+  { id: "alakia", name: "Alakia", city: "Ibadan", lat: 7.3908, lng: 3.9738, more: true },
+  { id: "olodo", name: "Olodo", city: "Ibadan", lat: 7.4395, lng: 3.9686, more: true },
+  { id: "mokola", name: "Mokola", city: "Ibadan", lat: 7.4018, lng: 3.8922, more: true },
+  { id: "sango", name: "Sango", city: "Ibadan", lat: 7.4239, lng: 3.8991, more: true },
+  { id: "elebu", name: "Elebu", city: "Ibadan", lat: 7.3559, lng: 3.8333, more: true },
+  { id: "odo-ona", name: "Odo Ona", city: "Ibadan", lat: 7.2939, lng: 3.8666, more: true },
+  { id: "lagos-island", name: "Lagos Island", city: "Lagos", lat: 6.4546, lng: 3.3897, more: true },
+  { id: "oshodi", name: "Oshodi", city: "Lagos", lat: 6.557, lng: 3.3494, more: true },
+  { id: "epe", name: "Epe", city: "Lagos", lat: 6.5857, lng: 3.9756, more: true },
 ]
 
 /** The card's colours. `light` text goes on the dark ones. */
@@ -158,7 +176,7 @@ export function makeCard(place: number | null, seen: number[] = []): Card {
   }
 }
 
-// ── Short codes for links: one card in 14 letters and numbers ───────────────
+// ── Short codes for links: one card in 15 letters and numbers ───────────────
 const D = "0123456789abcdefghijklmnopqrstuvwxyz"
 const VERSION = "a"
 const sizes = () => [PATTERNS.length, TITLES.length, WORDS.length, THINGS.length, COUNTS.eyes, COUNTS.mouths, COUNTS.hats, COUNTS.props, COUNTS.poses * COUNTS.shoes * 2, THEMES.length, BACKDROPS, PLACES.length + 1]
@@ -166,15 +184,15 @@ const sizes = () => [PATTERNS.length, TITLES.length, WORDS.length, THINGS.length
 export function encode(c: Card): string {
   const { eyes, mouth, hat, prop, pose, shoes, cheeks } = c.look
   const v = [c.pattern, c.title, c.word, c.thing, eyes, mouth, hat, prop, (pose * COUNTS.shoes + shoes) * 2 + (cheeks ? 1 : 0), c.theme, c.backdrop, c.place === null ? 0 : c.place + 1]
-  // Titles outgrew one character, so they take two.
-  return VERSION + v.map((n, i) => (i === 1 ? D[Math.floor(n / 36)] + D[n % 36] : D[n])).join("")
+  // Titles and places outgrew one character, so they take two.
+  return VERSION + v.map((n, i) => (i === 1 || i === 11 ? D[Math.floor(n / 36)] + D[n % 36] : D[n])).join("")
 }
 
 export function decode(code: string): Card | null {
-  if (!/^a[0-9a-z]{13}$/.test(code)) return null
+  if (!/^a[0-9a-z]{14}$/.test(code)) return null
   const s = code.slice(1)
   const n = (i: number) => D.indexOf(s[i])
-  const v = [n(0), n(1) * 36 + n(2), ...Array.from({ length: 10 }, (_, i) => n(i + 3))]
+  const v = [n(0), n(1) * 36 + n(2), ...Array.from({ length: 9 }, (_, i) => n(i + 3)), n(12) * 36 + n(13)]
   if (sizes().some((max, i) => v[i] >= max)) return null
   const [pattern, title, word, thing, eyes, mouth, hat, prop, mix, theme, backdrop, place] = v
   // Parts a pattern does not use are always 0, so one card has one link.
