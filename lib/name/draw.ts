@@ -112,7 +112,8 @@ function fit(x: CanvasRenderingContext2D, name: string, family: string) {
   return { lines: [name], size: 34 }
 }
 
-export async function drawCard(canvas: HTMLCanvasElement, card: Card, fonts: Fonts, width: number) {
+/** `size` shrinks what is on the card, not the card: its colour still fills the picture. */
+export async function drawCard(canvas: HTMLCanvasElement, card: Card, fonts: Fonts, width: number, size = 1) {
   const image = await characterImage(card)
   const theme = THEMES[card.theme]
   const s = width / CARD.w
@@ -123,6 +124,9 @@ export async function drawCard(canvas: HTMLCanvasElement, card: Card, fonts: Fon
   x.fillStyle = theme.bg
   x.fillRect(0, 0, CARD.w, CARD.h)
   backdrop(x, card.backdrop, theme.tone)
+  x.translate(180, 320)
+  x.scale(size, size)
+  x.translate(-180, -320)
 
   const ink = theme.light ? "#FFFFFF" : "#0B0B0C"
   x.textAlign = "center"
@@ -132,9 +136,9 @@ export async function drawCard(canvas: HTMLCanvasElement, card: Card, fonts: Fon
   // Nothing above 56 or below 592: WhatsApp covers those parts of a status.
   x.fillText("My street name is", 180, 74)
 
-  const { lines, size } = fit(x, nameOf(card), fonts.display)
-  const step = size * 0.94
-  lines.forEach((t, i) => x.fillText(t, 180 - size * 0.0175, 90 + size * 0.76 + i * step))
+  const { lines, size: type } = fit(x, nameOf(card), fonts.display)
+  const step = type * 0.94
+  lines.forEach((t, i) => x.fillText(t, 180 - type * 0.0175, 90 + type * 0.76 + i * step))
   if ("letterSpacing" in x) x.letterSpacing = "0px"
 
   const top = 84 + lines.length * step
@@ -177,10 +181,13 @@ export async function drawCard(canvas: HTMLCanvasElement, card: Card, fonts: Fon
   x.fillText(link, left + 51, 573.5)
 }
 
-/** The picture for a status: 1080 x 1920. */
+/** The picture for a status: 1080 x 1920. A status fills the whole phone, so the
+ * name and character are drawn smaller than on the page, with room around them. */
+const ON_STATUS = 0.8
+
 export async function cardFile(card: Card, fonts: Fonts): Promise<File> {
   const canvas = document.createElement("canvas")
-  await drawCard(canvas, card, fonts, 1080)
+  await drawCard(canvas, card, fonts, 1080, ON_STATUS)
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"))
   if (!blob) throw new Error("picture")
   return new File([blob], "my-street-name.png", { type: "image/png" })
