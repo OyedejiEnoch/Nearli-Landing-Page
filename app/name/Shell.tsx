@@ -9,7 +9,7 @@ import { decode, type Card } from "@/lib/name/engine"
 export type Params = Record<string, string | string[] | undefined>
 
 /** Three cards chosen by hand, so the page opens with good ones. */
-const SAMPLES = ["a002037020r309", "a0000001013001", "a200016503c212"]
+const SAMPLES = ["a002037020r3009", "a00000010130001", "a200016503c2102"]
 
 export function Shell({ friend, params }: { friend: Card | null; params: Params }) {
   const tags = pickTags(params)

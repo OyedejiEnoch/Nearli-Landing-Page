@@ -6,5 +6,5 @@ export const size = PREVIEW
 export const contentType = "image/png"
 
 export default function Image() {
-  return previewImage(decode("a0000001013001") ?? makeCard(null), "Everybody has one", "What’s your street name?")
+  return previewImage(decode("a00000010130001") ?? makeCard(null), "Everybody has one", "What’s your street name?")
 }
