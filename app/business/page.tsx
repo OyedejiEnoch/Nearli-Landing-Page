@@ -14,6 +14,7 @@ import BizProof from "@/components/v4/biz/BizProof"
 import BizFaqCta from "@/components/v4/biz/BizFaqCta"
 import { SELL_URL } from "@/components/v4/ui"
 import { getLiveShops, qrSvg } from "@/lib/v4/live"
+import { SHARE_IMAGE } from "@/lib/share"
 
 export const metadata: Metadata = {
   title: "Ahiver for Business — Be the shop around the corner",
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
     title: "Ahiver for Business — Be the shop around the corner",
     description: "Free to open, live straight away. Get found by people near you and run your shop from WhatsApp.",
     url: "/business",
+    images: [SHARE_IMAGE],
     type: "website",
   },
 }

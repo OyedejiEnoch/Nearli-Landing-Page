@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: "About Ahiver — The local marketplace for Nigeria",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     description:
       "A location-based marketplace helping every small business in Nigeria get found by customers nearby.",
     url: "/about",
+    images: [SHARE_IMAGE],
     type: "website",
   },
 };

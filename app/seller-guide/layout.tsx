@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: "Seller Guide — Set up your Ahiver store in 10 steps",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     description:
       "Set up your Ahiver store and get discovered by customers near you — in 10 simple steps.",
     url: "/seller-guide",
+    images: [SHARE_IMAGE],
     type: "article",
   },
 };
