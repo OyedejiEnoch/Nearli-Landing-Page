@@ -28,6 +28,18 @@ export const AREAS = [
 export type NearItem = { slug: string; name: string; category: string; km: number; image: string | null }
 export type NearResult = { total: number; radiusKm: number; items: NearItem[] }
 
+/** Businesses whose first photo is clear, checked by eye on 1 January 2027. They lead
+ * the list so a stranger's first look is a good one; distances are never changed.
+ * Everyone else still shows after them. Add a slug when its photos get better. */
+const CLEAR_PHOTOS = new Set([
+  "jays-fashion", "jupilo-fashion", "kicks-wey-no-go-far", "macs-collection", "mide-atelier", "quality-fits-and-jerseys",
+  "riams-collection", "styled-by-troy", "sweg-expressions", "tenteen-crochets", "zabinahs-dainty-store",
+  "annarose", "nice-clothing-and-dresses", "threaded-by-tife",
+  "ayoz-confectionery-bliss", "dolive-treats", "ella-maceta", "fidmore",
+  "alexandra-barbing-salon", "de-lights-touch-hair-care", "kate-optical-world", "laras-beauty-oasis",
+  "ashi-bodija-enterprise",
+])
+
 type FeedStore = {
   name?: string
   slug?: string
@@ -82,14 +94,24 @@ async function within(lat: number, lng: number, group: Group, radiusKm: number):
       products: s.productCount ?? 0,
     }))
     .sort((a, b) => a.item.km - b.item.km)
-  // Nearest first, among pages with something to look at; the rest only fill gaps.
-  const full = (s: (typeof stores)[number]) => (s.item.image ? (s.products >= 3 ? 0 : 1) : 2)
-  const ranked = [...stores].sort((a, b) => full(a) - full(b) || a.item.km - b.item.km).map((s) => s.item)
-  // "Anything" opens with one business of each kind, so the range is clear at a glance.
-  const oneEach = wanted.length
-    ? []
-    : GROUPS.filter((g) => g.categories.length).flatMap((g) => ranked.find((s) => g.categories.includes(s.category)) ?? [])
-  const items = [...new Set([...oneEach, ...ranked])].slice(0, SHOWN).sort((a, b) => a.km - b.km)
+  // Nearest first, among pages with a clear photo and something to look at; the rest fill gaps.
+  const full = (s: (typeof stores)[number]) =>
+    s.item.image ? (CLEAR_PHOTOS.has(s.item.slug) && s.products ? 0 : s.products >= 3 ? 1 : 2) : 3
+  const byClose = (a: (typeof stores)[number], b: (typeof stores)[number]) => a.item.km - b.item.km
+  const ranked = [...stores].sort((a, b) => full(a) - full(b) || byClose(a, b))
+  // "Anything" opens with one business of each kind, so the range is clear at a glance,
+  // and "Clothes and tailors" keeps two places for tailors with something to show.
+  const first =
+    group === "all"
+      ? GROUPS.filter((g) => g.categories.length).flatMap((g) => ranked.find((s) => g.categories.includes(s.item.category)) ?? [])
+      : group === "fashion"
+        ? ranked.filter((s) => s.item.category === "Tailoring" && full(s) < 2).slice(0, 2)
+        : []
+  // Clear photos lead, then the rest, each nearest first.
+  const items = [...new Set([...first, ...ranked])]
+    .slice(0, SHOWN)
+    .sort((a, b) => Math.min(full(a), 1) - Math.min(full(b), 1) || byClose(a, b))
+    .map((s) => s.item)
   return { total: Math.max(total, items.length), radiusKm, items }
 }
 

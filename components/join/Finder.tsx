@@ -1,9 +1,10 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { track } from "@/lib/join/track"
 import type { Group, NearResult } from "@/lib/join/near"
+import { SHOW_TYPE } from "./ToFinder"
 import { TrackedLink } from "./TrackedLink"
 
 type Area = { id: string; name: string; lat: number; lng: number }
@@ -34,6 +35,7 @@ export function Finder({
   const [note, setNote] = useState("")
   // Only the newest answer may be shown, however slowly an older one arrives.
   const latest = useRef(0)
+  const chips = useRef<Partial<Record<Group, HTMLButtonElement | null>>>({})
 
   async function load(to: Place, type: Group) {
     const mine = ++latest.current
@@ -56,6 +58,22 @@ export function Finder({
     setNear(result)
     setState("idle")
   }
+
+  function chooseType(type: Group) {
+    track("join_type_chosen", { type })
+    void load(place, type)
+    // Brings a half-hidden chip into its row without moving the page.
+    const chosen = chips.current[type]
+    chosen?.parentElement?.scrollTo({ left: chosen.offsetLeft - 20, behavior: "smooth" })
+  }
+
+  // A photo at the top of the page was tapped.
+  const onShowType = useEffectEvent((e: Event) => chooseType((e as CustomEvent<Group>).detail))
+  useEffect(() => {
+    const listen = (e: Event) => onShowType(e)
+    window.addEventListener(SHOW_TYPE, listen)
+    return () => window.removeEventListener(SHOW_TYPE, listen)
+  }, [])
 
   function locate() {
     if (!navigator.geolocation) return setNote("This browser can’t share your location. Pick an area instead.")
@@ -81,50 +99,60 @@ export function Finder({
   return (
     <div>
       <fieldset className="min-w-0">
-        <legend className="text-[15px] font-semibold text-[#62636B]">Where are you?</legend>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={locate}
-            disabled={state === "locating"}
-            className={`${chip} gap-1.5 ${place.id === "me" ? "bg-[#3B55FF] text-white" : "bg-[#EEF0FF] text-[#2D43E8]"}`}
-            aria-pressed={place.id === "me"}
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 4 3.500 11l7 2.500L13 20.500z" />
-            </svg>
-            {state === "locating" ? "Finding you…" : "Use my location"}
-          </button>
-          {areas.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              aria-pressed={place.id === a.id}
-              onClick={() => {
-                track("join_area_chosen", { area: a.id })
-                void load(a, group)
-              }}
-              className={`${chip} ${place.id === a.id ? "bg-[#3B55FF] text-white" : "bg-[#F1F1F4] text-[#0B0B0C]"}`}
-            >
-              {a.name}
-            </button>
-          ))}
+        <legend className="sr-only">Where are you?</legend>
+        {/* One row to swipe on phones, all eight in view on a laptop. */}
+        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 pt-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-x-4 lg:gap-y-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+          {areas.map((a) => {
+            const on = place.id === a.id
+            return (
+              <button
+                key={a.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  track("join_area_chosen", { area: a.id })
+                  void load(a, group)
+                }}
+                className={`group w-[76px] shrink-0 text-center text-[14px] outline-none lg:w-full lg:text-[15px] ${on ? "font-bold text-[#0B0B0C]" : "font-semibold text-[#55565E]"}`}
+              >
+                <span
+                  className={`block h-24 overflow-hidden rounded-b-[12px] rounded-t-[38px] bg-[#E3E8FF] ring-offset-[3px] ring-offset-white transition-[box-shadow,transform] duration-150 ease-out group-focus-visible:ring-[3px] group-focus-visible:ring-[#0B0B0C] group-active:scale-[0.97] lg:h-auto lg:rounded-b-[16px] lg:rounded-t-[68px] ${on ? "ring-[3px] ring-[#3B55FF]" : ""}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small static drawings */}
+                  <img src={`/join/${a.id}.svg`} alt="" width={200} height={260} className="h-full w-full object-cover object-bottom lg:aspect-[4/5]" />
+                </span>
+                <span className="mt-2.5 block whitespace-nowrap">{a.name}</span>
+              </button>
+            )
+          })}
         </div>
+        <button
+          type="button"
+          onClick={locate}
+          disabled={state === "locating"}
+          className={`${chip} mt-4 gap-1.5 ${place.id === "me" ? "bg-[#3B55FF] text-white" : "bg-[#E3E8FF] text-[#2338D9]"}`}
+          aria-pressed={place.id === "me"}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 4 3.500 11l7 2.500L13 20.500z" />
+          </svg>
+          {state === "locating" ? "Finding you…" : "Use my location"}
+        </button>
         {note ? <p role="status" className="mt-2.5 text-[15px] text-[#62636B]">{note}</p> : null}
       </fieldset>
 
-      <fieldset className="mt-6 min-w-0">
-        <legend className="text-[15px] font-semibold text-[#62636B]">What do you need?</legend>
-        <div className="mt-2.5 flex flex-wrap gap-2">
+      <fieldset className="mt-5 min-w-0">
+        <legend className="sr-only">What do you need?</legend>
+        <div className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
           {groups.map((g) => (
             <button
               key={g.id}
+              ref={(el) => {
+                chips.current[g.id] = el
+              }}
               type="button"
               aria-pressed={group === g.id}
-              onClick={() => {
-                track("join_type_chosen", { type: g.id })
-                void load(place, g.id)
-              }}
+              onClick={() => chooseType(g.id)}
               className={`${chip} ${group === g.id ? "bg-[#0B0B0C] text-white" : "bg-[#F1F1F4] text-[#0B0B0C]"}`}
             >
               {g.label}
@@ -152,9 +180,9 @@ export function Finder({
                   event="join_business_opened"
                   place="finder"
                   href={`${storeUrl}${encodeURIComponent(s.slug)}${query ? `?${query}` : ""}`}
-                  className="group block rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B55FF]"
+                  className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3B55FF]"
                 >
-                  <span className="relative block aspect-square overflow-hidden rounded-[24px] bg-[#EEF0FF]">
+                  <span className="relative block aspect-square overflow-hidden rounded-[20px] bg-[#E3E8FF]">
                     {s.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- already sized by the image host
                       <img src={s.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 ease-out group-active:scale-[0.98]" />
@@ -163,7 +191,7 @@ export function Finder({
                         {s.name.charAt(0).toUpperCase()}
                       </span>
                     )}
-                    <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#0B0B0C]/80 px-2.5 py-1 text-[13px] font-semibold text-white">
+                    <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white px-2.5 py-1 text-[13.5px] font-bold text-[#0B0B0C]">
                       {s.km.toFixed(1)} km
                     </span>
                   </span>
@@ -179,7 +207,7 @@ export function Finder({
           <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5">
             {[0, 1, 2, 3].map((i) => (
               <div key={i}>
-                <div className="aspect-square animate-pulse rounded-[24px] bg-[#EDEDF1] motion-reduce:animate-none" />
+                <div className="aspect-square animate-pulse rounded-[20px] bg-[#EDEDF1] motion-reduce:animate-none" />
                 <div className="mt-3 h-4 w-3/4 rounded-full bg-[#EDEDF1]" />
               </div>
             ))}
