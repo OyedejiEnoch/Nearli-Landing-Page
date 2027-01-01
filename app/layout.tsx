@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { SHARE_DESCRIPTION, SHARE_IMAGE, SHARE_TITLE } from "@/lib/share";
 
 // ── Ahiver Immersive Design Language (matches main app) ──
 const inter = localFont({
@@ -75,15 +76,16 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     locale: "en_NG",
-    // Uses app/opengraph-image.tsx automatically. Add fallback here if needed.
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [SHARE_IMAGE],
     creator: "@ahiver",
   },
   robots: {

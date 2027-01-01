@@ -15,11 +15,13 @@ import AhiverLogo from "@/components/v4/AhiverLogo"
 import { isAppleMobile } from "@/lib/getLink"
 import { joinLinks, ownersGroup, pickTags, whatsapp } from "@/lib/join/links"
 import { AREAS, getNear, GROUPS } from "@/lib/join/near"
+import { SHARE_DESCRIPTION, SHARE_IMAGE, SHARE_TITLE } from "@/lib/share"
 
 export const metadata: Metadata = {
   title: "Find businesses near you",
   description: "Tailors, food, hair, services: see who is near you, how far they are and what they sell. Free to use.",
   alternates: { canonical: "/join" },
+  openGraph: { title: SHARE_TITLE, description: SHARE_DESCRIPTION, url: "/join", type: "website", images: [SHARE_IMAGE] },
   // An ad page: search visitors belong on the homepage.
   robots: { index: false, follow: true },
 }
