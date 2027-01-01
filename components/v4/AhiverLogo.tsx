@@ -40,12 +40,13 @@ export function AhiverMark({ size = 32, className = '', title }: { size?: number
 }
 
 // Mark + wordmark. `height` sets the size; the width follows (1845:431).
-export default function AhiverLogo({ height = 28, className = '', title = 'Ahiver' }: { height?: number; className?: string; title?: string }) {
+// `plain` draws the pin in `currentColor` too, for a white logo on blue.
+export default function AhiverLogo({ height = 28, className = '', title = 'Ahiver', plain = false }: { height?: number; className?: string; title?: string; plain?: boolean }) {
   const id = 'ahiver-logo-grad';
   return (
     <svg viewBox="0 0 1845 431" height={height} width={Math.round((height * 1845) / 431)} className={className} role="img" aria-label={title}>
-      <defs><Gradient id={id} /></defs>
-      <path fill={`url(#${id})`} fillRule="evenodd" d={MARK_D} />
+      {plain ? null : <defs><Gradient id={id} /></defs>}
+      <path fill={plain ? 'currentColor' : `url(#${id})`} fillRule="evenodd" d={MARK_D} />
       <path fill="currentColor" fillRule="evenodd" d={WORD_D} />
     </svg>
   );
